@@ -1,0 +1,1 @@
+{"name":"cloudwise-lab","private":true,"version":"1.0.0","scripts":{"start":"node server.js","test":"node --test test.cjs"},"engines":{"node":">=20"},"dependencies":{"mongodb":"^6.12.0"}}
