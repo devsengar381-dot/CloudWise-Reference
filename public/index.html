@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudWise • Cost advisor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#19253b;font:15px/1.55 "Segoe UI",sans-serif}main,header>div{width:min(1160px,92%);margin:auto}header{background:#121f34;color:white}header>div,.row,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header>div{padding:19px 0;font-size:21px;font-weight:700}header span{margin-left:auto;color:#9aefdc;font:12px monospace;letter-spacing:1px}h1,h2,p{margin:0}h1{font-size:clamp(28px,4vw,40px);letter-spacing:-1.4px}h2{font-size:19px;letter-spacing:-.4px}p,small,label{color:#586880}main{padding:30px 0 60px}nav{margin:20px 0;gap:6px}button,select,input{font:inherit;color:inherit;border:1px solid #d9dfeb;border-radius:9px;padding:9px 13px;background:white;max-width:100%}button,select{cursor:pointer}button:hover{border-color:#6255ce}button.on{background:#5146be;color:white;border-color:#5146be}button{font-weight:600}nav button{background:transparent;border-color:transparent}article,.card{background:white;border:1px solid #dfe5ef;border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 3px 6px #24395d04}.row{justify-content:space-between}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{padding:17px 20px}.card b{display:block;font-size:27px;letter-spacing:-1px}.card:first-child{background:#192b45;color:white}.card:first-child small{color:#c4d5eb}.card:last-child b{color:#ac4909}label{display:grid;gap:5px;font-size:13px;font-weight:600}select,input{font-size:15px;color:#17243c;width:100%}.legend{font-size:13px;color:#56627a;margin-top:10px}.legend span{margin-right:20px;white-space:nowrap}.scroll{overflow:auto}#graph{display:block;min-width:660px;width:100%;margin-top:12px}.note{padding:14px 18px;border-radius:10px;background:#f0efff;color:#3e368a;margin:14px 0}details{margin-top:14px}summary{cursor:pointer;font-weight:600;color:#4940aa}.hours{display:grid;grid-template-columns:repeat(8,1fr);gap:9px;margin:16px 0}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{text-align:right;padding:12px;border-bottom:1px solid #e5e9f1}td:first-child,th:first-child{text-align:left}th{font-size:13px;color:#586880}strong{color:#097463}.answer{display:block;width:100%;text-align:left;margin:9px 0}li{margin-bottom:9px}#quiz{max-width:760px}article p{margin:8px 0}footer{color:#67758a;font-size:13px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #897af6} @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr);gap:8px}.hours{grid-template-columns:repeat(4,1fr)}article,.card{padding:13px}.card b{font-size:21px}.card{margin-bottom:6px}nav button{padding:8px;font-size:14px}header span{font-size:10px}header>div{gap:8px}input,select{padding:8px}main{padding-top:18px}}
+
+#advice{grid-column:1/-1;margin:0;align-self:end;background:#e1f6f1;color:#155b50}
+#actions{justify-content:flex-start;margin-bottom:14px}#actions[hidden]{display:none}#msg{overflow-wrap:anywhere;margin:10px 0}a{color:#4940aa}#recent a{display:block;padding:8px 0}#compare{align-self:end}
+@media print{nav,button,#actions,#msg,details:not([open]),#hour{display:none!important}section:nth-of-type(1),section:nth-of-type(2),#settings{display:block!important}section:nth-of-type(n+3){display:none!important}article,.card{break-inside:avoid;padding:8px}body{font-size:12px;print-color-adjust:exact}main{width:100%;padding:0}#graph{min-width:0}.grid{grid-template-columns:repeat(4,1fr)}select,input{font-size:11px;padding:4px}}
+</style>
+<header><div><svg width="36" height="30" viewBox="0 0 36 30" fill="none" stroke="#86efd6" stroke-width="3" stroke-linecap="round"><path d="M11 24H9A7 7 0 0 1 9 10A10 10 0 0 1 28 12A6 6 0 0 1 28 24H25M18 27V13M13 18L18 13L23 18"/></svg>CloudWise<span>ABES / CLOUD LAB</span></div></header>
+<main><h1>Cloud cost advisor</h1><p>Model a day of traffic, compare monthly bills and plan for demand spikes.</p>
+<nav><button class="on">Workload</button><button>Monthly costs</button><button>Compare</button><button>How we decide</button></nav>
+<div class="row" id="actions"><button id="save" class="on">Save &amp; share</button><button id="print">Print / Save PDF</button></div>
+<p role="status" id="msg"></p>
+<div id="settings"><article class="grid">
+<label>Traffic pattern<select id="preset"><option>College ERP</option><option>Food delivery</option><option>Sudden spike</option><option>Idle day</option><option disabled>Custom</option></select></label>
+<label>Instance type<select id="size"><option>Small · 100 req/s</option><option>Medium · 200 req/s</option><option>Large · 400 req/s</option></select></label>
+<label>Storage (GB)<input type="number" id="gb" required value="100" min="0" max="1000000"></label>
+<label>Monthly data out (GB)<input type="number" id="out" required value="500" min="0" max="1000000"></label>
+<label>Subscribed users<input type="number" min="1" max="10000000" id="users" required value="1000"></label>
+<label>OS control<select id="os"><option>No</option><option>Yes</option></select></label>
+<label>Keep records on campus<select id="campus"><option>No</option><option>Yes</option></select></label>
+<label>Application<select id="standard"><option>Custom code</option><option>Ready-made</option></select></label>
+<label>Share with partner colleges<select id="community"><option>No</option><option>Yes</option></select></label>
+<div id="advice" class="note"></div></article><p id="error" role="alert"></p></div>
+<section>
+<div class="grid" id="metrics"></div>
+<article><div class="row"><h2>Instance demand · 24 hours</h2><button id="reset">Reset example</button></div>
+<div class="legend"><span style="color:#6053ce">■ Required</span><span style="color:#087e72">━ Serving</span><span>┄ Fixed peak</span><span style="color:#b84708">● SLA breach</span></div>
+<div class="scroll"><svg id="graph" viewBox="0 0 1000 250" role="img" aria-label="Hourly required and serving instance counts"></svg></div>
+<label>Inspect an hour<select id="hour"></select></label><div class="note" id="insight" aria-live="polite"></div>
+<details><summary>Edit hourly requests per second</summary><div class="hours" id="inputs"></div><button id="apply" class="on">Apply traffic</button><p id="validation" role="alert"></p></details>
+<details><summary>Check all 24 calculations</summary><div class="scroll"><table><thead><tr><th>Hour</th><th>Req/s</th><th>Required</th><th>Serving</th><th>Max req/s</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div></details></article>
+<article><h2>Why can a delay cause an outage?</h2><p>At 70% utilisation a Small VM targets 70 requests per second. With 71 requests, two VMs are needed to meet the target. One VM can still serve up to 100. At 101, it drops traffic until the second VM arrives.</p><p>Practice assumptions: the day repeats, so midnight uses the previous 23:00 demand. Scale-down is immediate. A breach means traffic exceeds physical serving capacity. The purple bars show the target, including spare capacity.</p></article></section>
+<section hidden><article><h2>ABES Cloud · 30-day estimate</h2><p>All amounts are simulated. Adjust the workload above to recalculate.</p>
+<div class="scroll"><table><thead><tr><th>Plan</th><th>Compute / plan</th><th>Storage</th><th>Transfer</th><th>Monthly total</th></tr></thead><tbody id="costs"></tbody></table></div><div class="note" id="mix"></div><div class="note" id="math"></div>
+<p>For a fair capacity comparison, on-demand and PaaS use the required schedule with advance provisioning. Reserved VMs cover the peak all month. Prices exclude taxes. Storage and transfer are added to cloud plans including SaaS in this exercise. On-site costs include only hardware and upkeep.</p>
+<details open><summary>Rate card &amp; assumptions</summary><ul><li>Small, Medium and Large VMs cost ₹4, ₹8 and ₹16 per hour. Reserved capacity costs 60% of that rate for all 720 hours.</li><li>PaaS serves 150 req/s per instance at ₹6/hour. SaaS costs ₹150 per user each month.</li><li>Each on-site server handles 400 req/s. Divide ₹2,40,000 by 36 months and add ₹3,000 each month per server.</li><li>Storage costs ₹2/GB per month. Transfer out costs ₹5/GB.</li></ul></details></article></section>
+<section hidden><article><h2>Compare saved scenarios</h2><p>Choose two saved runs or paste their share links. Only this browser keeps your recent list.</p>
+<div class="grid"><label>Scenario A<input list="history" id="left"></label><label>Scenario B<input list="history" id="right"></label><button id="compare">Compare costs</button></div>
+<datalist id="history"></datalist><div class="scroll" id="results"></div><h2>Recent scenarios</h2><div id="recent"></div></article></section>
+<section hidden><article><h2>How we decide</h2><p>Service choice depends on control. The deployment choice depends on where data can live and who needs to share it.</p>
+<h3>Service model</h3><ul><li>Require OS control → IaaS, even if a standard product exists.</li><li>Otherwise, a ready-made product fits → SaaS.</li><li>Otherwise, deploy your custom code to PaaS.</li></ul>
+<h3>Deployment model</h3><ul><li>Campus-only records and partner access → Hybrid. Keep restricted data on campus.</li><li>Campus-only records, no partners → Private.</li><li>Shared among partner colleges without campus restrictions → Community.</li><li>Neither restriction → Public.</li></ul>
+<p>Prices compare alternatives independently of these rules. A lower price does not guarantee compatibility. See Monthly costs for assumptions.</p></article></section>
+<footer>CloudWise · Fictional ABES Cloud rates · <span id="mode"></span></footer></main>
+<script src="/engine.js"></script><script>
+const $=id=>document.getElementById(id), money=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2}), time=i=>String(i).padStart(2,'0')+':00';
+const examples=[
+[18,12,8,7,9,24,60,120,310,470,540,390,260,330,450,370,250,160,95,74,48,35,30,21],
+[32,18,10,5,7,15,38,70,140,180,120,210,480,620,340,150,96,120,290,470,680,590,320,125],
+Array.from({length:24},(_,i)=>i===12?701:45),Array(24).fill(0)];
+let traffic=examples[0], selected=8;
+function loadExample(i){
+ traffic=examples[i];selected=[8,12,12,0,0][i];$('preset').selectedIndex=i;
+ $('inputs').innerHTML=traffic.map((v,h)=>'<label>'+time(h)+'<input type="number" min="0" max="1000000" value="'+v+'"></label>').join('');
+ $('validation').textContent='';render()
+}
+function valid(e){return e.value!==''&&e.checkValidity()}
+$('apply').onclick=()=>{
+ const fields=[...$('inputs').querySelectorAll('input')];
+ if(!fields.every(valid))return $('validation').textContent='Enter a whole number from 0 to 1,000,000 for each hour.';
+ $('validation').textContent='';traffic=fields.map(e=>+e.value);$('preset').selectedIndex=4;render()
+};
+$('preset').onchange=e=>loadExample(e.target.selectedIndex);
+$('reset').onclick=()=>{for(const id of ['size','os','campus','standard','community'])$(id).selectedIndex=0;$('gb').value=100;$('out').value=500;$('users').value=1000;loadExample(0)};
+$('hour').innerHTML=traffic.map((_,i)=>'<option>'+time(i)+'</option>').join('');
+$('hour').onchange=e=>{selected=e.target.selectedIndex;render()};
+for(const id of ['gb','out','size','users','os','campus','standard','community'])$(id).oninput=render;
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('section').forEach((s,j)=>s.hidden=i!==j);
+ $('settings').hidden=$('actions').hidden=i>1;render()
+});
+function render(){
+
+ const w=workload();
+ const data=estimate({...w,users:1,storage:0,transfer:0});
+ const {capacity:c,price:rate,required:n,peak,serving,hours}=data;
+ const breach=traffic.map((_,i)=>data.breaches.includes(i)),spare=24*peak-hours;
+ $('advice').innerHTML='<b>'+data.service+' · '+data.deployment+' cloud</b><br>'+data.why;
+ $('msg').textContent='';
+ $('metrics').innerHTML=[['Peak instances',peak],['Fixed waste',(100*spare/(24*peak)).toFixed(1)+'%'],['Potential savings / mo',money(data.saved)],['Breach hours',breach.filter(Boolean).length+' / 24']].map(([t,v])=>'<div class="card"><small>'+t+'</small><b>'+v+'</b></div>').join('');
+ const x=i=>54+39*i,y=v=>211-177*v/peak;
+ let svg='<rect x="'+(x(selected)-19)+'" y="7" width="38" height="208" rx="6" fill="#eeecff"/>';
+ for(let v=0;v<=peak;v+=Math.ceil(peak/4))svg+='<path stroke="#e4e8ef" d="M35 '+y(v)+'h944"/><text x="30" y="'+(y(v)+5)+'" text-anchor="end" font-size="12" fill="#536581">'+v+'</text>';
+ svg+='<path stroke="#697992" stroke-dasharray="5 5" d="M35 34h944"/>';
+ let line='';
+ n.forEach((v,i)=>{
+ svg+='<rect x="'+(x(i)-13)+'" y="'+y(v)+'" width="26" height="'+(211-y(v))+'" rx="4" fill="'+(i===selected?'#5146be':'#aba5f3')+'"/><text x="'+x(i)+'" y="234" text-anchor="middle" font-size="13" fill="#546581">'+time(i).slice(0,2)+'</text>';
+ if(breach[i])svg+='<circle cx="'+x(i)+'" cy="17" r="5" fill="#df631b"/>';
+ line+=(i?'L':'M')+(x(i)-19)+' '+y(serving[i])+'h39'
+ });
+ svg+='<path d="'+line+'" fill="none" stroke="#008574" stroke-width="4"/>';
+ $('graph').innerHTML=svg+traffic.map((r,i)=>'<rect data-hour="'+i+'" x="'+(x(i)-19)+'" y="0" width="39" height="248" fill="transparent" cursor="pointer"><title>'+time(i)+' · '+r+' req/s · '+n[i]+' required · '+serving[i]+' serving</title></rect>').join('');
+ const h=selected;$('hour').selectedIndex=h;
+ $('insight').textContent=time(h)+' · '+traffic[h]+' req/s ÷ '+(c*0.7).toFixed(0)+' per VM at target → '+n[h]+' required, '+serving[h]+' serving. '+(breach[h]?'Shortfall of '+(traffic[h]-serving[h]*c)+' req/s during scale-up.':n[h]>serving[h]?'Above target but within physical capacity.':'Within target.')+' With advance scaling, you save '+spare+' VM-hours per day versus fixed peak.';
+ $('rows').innerHTML=n.map((v,i)=>'<tr><td>'+[time(i),traffic[i],v,serving[i],serving[i]*c,breach[i]?'Breach':v>serving[i]?'Above target':'OK'].join('</td><td>')+'</td></tr>').join('');
+ const ok=['gb','out','users'].every(id=>valid($(id)));
+ $('error').textContent=ok?'':'Use whole numbers. GB must be 0–1,000,000 and users 1–10,000,000.';
+ if(!ok){$('mix').textContent='';$('costs').innerHTML='';$('math').textContent='Correct the inputs to see costs.';return}
+
+ const result=estimate(w);
+ $('costs').innerHTML=result.plans.map(p=>'<tr><td>'+p.name+'</td><td>'+money(p.compute)+'</td><td>'+money(p.storage)+'</td><td>'+money(p.transfer)+'</td><td><strong>'+money(p.total)+'</strong></td></tr>').join('');
+ $('mix').textContent='Optimised IaaS · Reserve '+result.mixed.base+' VM(s) and use on-demand for extra demand. Monthly total '+money(result.mixed.total)+' including storage and transfer.';
+ $('math').textContent='On-demand compute = '+hours+' VM-hours/day × '+money(rate)+' × 30 days = '+money(hours*rate*30)+'. Fixed peak = '+money(peak*720*rate)+' before storage and transfer.'
+}
+$('graph').onclick=e=>{if(e.target.hasAttribute('data-hour')){selected=+e.target.dataset.hour;render()}};
+loadExample(0);
+
+
+function workload(){
+ const w={users:+$('users').value,storage:+$('gb').value,transfer:+$('out').value,size:$('size').selectedIndex,traffic};
+ for(const id of ['os','campus','community','standard'])w[id]=$(id).selectedIndex===1;
+ return w;
+}
+const local=location.hostname==='127.0.0.1'||location.hostname==='localhost';
+$('mode').textContent=local?'Local server · Links work on this device':'Shared scenarios are visible to anyone with the link';
+const link=id=>location.origin+'/scenario/'+id;
+async function api(id,w){
+ const response=await fetch('/api/scenarios'+(id?'/'+id:''),w?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(w)}:{});
+ const data=await response.json();
+ if(!response.ok)throw Error(data.error);return data
+}
+function idFrom(value){
+ const id=value.trim().split('/').pop();
+ if(!/^[a-f0-9-]{36}$/.test(id))throw Error('Choose a saved scenario or paste a valid link.');
+ return id
+}
+function recent(){
+ const list=JSON.parse(localStorage.getItem('cw-history')||'[]');
+ $('history').replaceChildren();$('recent').replaceChildren();
+ for(const item of list){
+  const a=document.createElement('a');a.href=link(idFrom(item.id));a.textContent=item.title;$('recent').append(a);
+  $('history').append(new Option(item.title,a.href))
+ }
+ $('left').value=list[1]?link(list[1].id):'';$('right').value=list[0]?link(list[0].id):'';
+ return list
+}
+function validForm(){
+ if($('error').textContent)throw Error($('error').textContent);
+ if([...$('inputs').querySelectorAll('input')].some((e,i)=>!valid(e)||+e.value!==traffic[i]))throw Error('Apply hourly edits in Workload before continuing.');
+}
+$('save').onclick=async()=>{
+ try{
+ validForm();$('save').disabled=true;
+ const w=workload(),data=await api('',w),list=recent();
+ list.unshift({id:data._id,title:$('preset').selectedOptions[0].textContent+' · '+w.users+' users · '+estimate(w).service+' · '+data._id.slice(0,6)});
+ localStorage.setItem('cw-history',JSON.stringify(list.slice(0,20)));recent();
+ const a=document.createElement('a');a.href=link(data._id);a.textContent=a.href;
+ $('msg').textContent=local?'Saved on this computer · ':'Anyone with this link can view · ';$('msg').append(a);
+ }catch(e){$('msg').textContent=e.message}finally{$('save').disabled=false}
+};
+$('print').onclick=()=>{try{validForm();window.print()}catch(e){$('msg').textContent=e.message}};
+$('compare').onclick=async()=>{
+ try{
+ const ids=['left','right'].map(k=>idFrom($(k).value));
+ const [a,b]=await Promise.all(ids.map(id=>api(id)));
+ const x=estimate(a),y=estimate(b);
+ const rows=[['Users',a.users,b.users],['Storage (GB)',a.storage,b.storage],['Transfer (GB)',a.transfer,b.transfer],['Service',x.service,y.service],['Deployment',x.deployment,y.deployment],['Peak VMs',x.peak,y.peak],['Breach hours',x.breaches.length,y.breaches.length],...x.plans.map((p,i)=>[p.name,money(p.total),money(y.plans[i].total)]),['Mixed',money(x.mixed.total),money(y.mixed.total)]];
+ $('results').innerHTML='<table><tr><th>Metric</th><th>A</th><th>B</th></tr>'+rows.map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')+'</table>';
+ }catch(e){$('results').textContent=e.message}
+};
+recent();
+if(location.pathname.startsWith('/scenario/'))(async()=>{
+ try{
+ const w=await api(idFrom(location.pathname));estimate(w);
+ for(const id of ['os','campus','standard','community','size'])$(id).selectedIndex=Number(w[id]);
+ $('users').value=w.users;$('gb').value=w.storage;$('out').value=w.transfer;
+ examples[4]=w.traffic;loadExample(4);$('msg').textContent='Saved scenario loaded. Save changes as a new link.';
+ }catch(e){$('msg').textContent=e.message}
+})();
+</script></html>
